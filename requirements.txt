@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+sqlalchemy
+psycopg[binary]
+pgvector
+PyJWT
+bcrypt
+PyMuPDF
+python-multipart
+httpx
+tenacity
+pytest
+email-validator
+sentence-transformers
