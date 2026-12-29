@@ -13,4 +13,3 @@ httpx
 tenacity
 pytest
 email-validator
-sentence-transformers

@@ -1,32 +1,43 @@
+
 import httpx
 
 from app.config import settings
 
 
 async def ask_llm(question: str) -> str:
+    """
+    Send a question to the local inference service,
+    which forwards it to the Ollama Qwen model.
+    """
 
-    url = f"{settings.OLLAMA_BASE_URL}/api/chat"
+    url = (
+        f"{settings.INFERENCE_SERVICE_URL.rstrip('/')}"
+        "/chat"
+    )
 
-    payload = {
-        "model": settings.OLLAMA_MODEL,
-        "messages": [
-            {
-                "role": "user",
-                "content": question
-            }
-        ],
-        "stream": False
+    headers = {
+        "X-Study-Buddy-Token": settings.INFERENCE_SERVICE_TOKEN
     }
 
-    async with httpx.AsyncClient(timeout=120.0) as client:
+    payload = {
+        "question": question
+    }
 
-        response = await client.post(
-            url,
-            json=payload
-        )
+    try:
+        async with httpx.AsyncClient(timeout=180.0) as client:
+            response = await client.post(
+                url,
+                json=payload,
+                headers=headers
+            )
 
-        response.raise_for_status()
+            response.raise_for_status()
 
-        data = response.json()
+            data = response.json()
 
-        return data["message"]["content"]
+        return data["answer"]
+
+    except httpx.HTTPError as error:
+        raise RuntimeError(
+            "Failed to get a response from the local Qwen inference service."
+        ) from error
